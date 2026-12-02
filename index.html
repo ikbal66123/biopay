@@ -2693,7 +2693,7 @@
                 </div>
                 <div class="pt-panel pt-code-panel">
                     <p class="pt-card-tag"><span lang="en">Your server, the whole integration</span><span lang="id">Server kamu, seluruh integrasinya</span></p>
-<pre class="pt-code" translate="no"><code>app.post('/biopay/webhook', verifySignature, async (req, res) =&gt; {
+<pre class="pt-code" translate="no"><code>app.post('/jembrapay/webhook', verifySignature, async (req, res) =&gt; {
   const { type, data } = req.body;
 
   if (type === 'charge.authorize') {
