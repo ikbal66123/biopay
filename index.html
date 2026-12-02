@@ -2684,32 +2684,6 @@
                 </div>
             </div>
 
-            <div class="pt-pcols">
-                <div class="pt-panel">
-                    <p class="pt-card-tag"><span lang="en">Integration in three steps</span><span lang="id">Integrasi dalam tiga langkah</span></p>
-                    <ol class="pt-steps">
-                        <li><span class="pt-n">1</span><span><b><span lang="en">Account linking</span><span lang="id">Hubungkan akun</span></b><span lang="en">The customer approves “Link to JembraPay” inside your app (OAuth). No card or wallet data is shared.</span><span lang="id">Pelanggan menyetujui “Hubungkan ke JembraPay” di dalam aplikasimu (OAuth). Data kartu atau wallet tidak dibagikan.</span></span></li>
-                        <li><span class="pt-n">2</span><span><b><span lang="en">One webhook</span><span lang="id">Satu webhook</span></b><span lang="en">Approve or decline <code>charge.authorize</code>, then receive <code>charge.succeeded</code>. Refunds use the same endpoint.</span><span lang="id">Setujui atau tolak <code>charge.authorize</code>, lalu terima <code>charge.succeeded</code>. Refund memakai endpoint yang sama.</span></span></li>
-                        <li><span class="pt-n">3</span><span><b><span lang="en">Test, then launch</span><span lang="id">Uji, lalu luncurkan</span></b><span lang="en">Test with simulated faces, then launch with partner shops and grow the network together.</span><span lang="id">Uji dengan wajah simulasi, lalu luncurkan bersama toko-toko mitra dan bangun jaringannya bersama.</span></span></li>
-                    </ol>
-                </div>
-                <div class="pt-panel pt-code-panel">
-                    <p class="pt-card-tag"><span lang="en">Your server, the whole integration</span><span lang="id">Server kamu, seluruh integrasinya</span></p>
-<pre class="pt-code" translate="no"><code>app.post('/jembrapay/webhook', verifySignature, async (req, res) =&gt; {
-  const { type, data } = req.body;
-
-  if (type === 'charge.authorize') {
-    // customer already passed face + palm at JembraPay
-    const ok = await wallet.hold(data.customer_ref, data.amount);
-    return res.json({ decision: ok ? 'approve' : 'decline' });
-  }
-  if (type === 'charge.succeeded') await wallet.capture(data.id);
-  res.sendStatus(200);
-});</code></pre>
-                    <p class="pt-fine"><span lang="en">Concept API for discussion. Not a live service yet.</span><span lang="id">API konsep untuk diskusi. Belum menjadi layanan yang berjalan.</span></p>
-                </div>
-            </div>
-
             <div class="pt-partner-cta">
                 <p><b><span lang="en">Looking for launch partners in Indonesia.</span><span lang="id">Mencari mitra peluncuran di Indonesia.</span></b> <span lang="en">E-wallets, banks, PayLater providers and merchant chains that want face + palm checkout in a pilot.</span><span lang="id">E-wallet, bank, penyedia PayLater, dan jaringan merchant yang ingin mencoba checkout wajah + telapak dalam pilot.</span></p>
                 <a class="pt-btn pt-btn-primary" href="https://github.com/ikbal66123/biopay" target="_blank" rel="noopener"><i class="ph-bold ph-handshake" aria-hidden="true"></i> <span lang="en">Become a launch partner</span><span lang="id">Jadi mitra peluncuran</span></a>
