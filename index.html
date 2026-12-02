@@ -3488,12 +3488,18 @@
             }
 
             function generateRandomPayment() {
-                const m = dummyMerchants[Math.floor(Math.random() * dummyMerchants.length)];
-                let subtotal = (Math.random() * (m.max - m.min) + m.min);
-                if (m.cur === 'JPY' || m.cur === 'IDR') subtotal = Math.floor(subtotal / 100) * 100;
-                else subtotal = parseFloat(subtotal.toFixed(2));
-                let vat = (m.cur === 'JPY' || m.cur === 'IDR') ? Math.floor(subtotal * 0.1) : parseFloat((subtotal * 0.1).toFixed(2));
-                let total = (m.cur === 'JPY' || m.cur === 'IDR') ? subtotal + vat : Math.round((subtotal + vat) * 100) / 100;
+                // Demo bill: retry so the random amount stays within the active limit (e.g. the night limit)
+                let m, subtotal, vat, total;
+                for (let tries = 0; tries < 40; tries++) {
+                    m = dummyMerchants[Math.floor(Math.random() * dummyMerchants.length)];
+                    subtotal = (Math.random() * (m.max - m.min) + m.min);
+                    if (m.cur === 'JPY' || m.cur === 'IDR') subtotal = Math.floor(subtotal / 100) * 100;
+                    else subtotal = parseFloat(subtotal.toFixed(2));
+                    vat = (m.cur === 'JPY' || m.cur === 'IDR') ? Math.floor(subtotal * 0.1) : parseFloat((subtotal * 0.1).toFixed(2));
+                    total = (m.cur === 'JPY' || m.cur === 'IDR') ? subtotal + vat : Math.round((subtotal + vat) * 100) / 100;
+                    const lim = effectiveLimit();
+                    if (!lim || Math.ceil(total * fxRates[m.cur]) <= lim) break;
+                }
 
                 currentPaymentIDR = Math.ceil(total * fxRates[m.cur]);
                 currentVatIDR = Math.ceil(vat * fxRates[m.cur]);
