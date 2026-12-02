@@ -708,6 +708,27 @@
         .pt-code { margin: 0; padding: 14px; border-radius: 10px; background: #0B1220; color: #D7DEE8; overflow-x: auto; font: 12.5px/1.6 var(--font-mono); }
         .pt-partner-cta { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px; border-radius: 14px; background: var(--ink); color: rgba(255,255,255,.82); }
         .pt-partner-cta p { margin: 0; max-width: 70ch; font-size: 15px; line-height: 1.5; } .pt-partner-cta b { color: #fff; }
+        .pt-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: 16px; background: #fff; color: var(--ink); box-shadow: 0 24px 60px rgba(15,27,45,.35); }
+        .pt-dialog::backdrop { background: rgba(15,27,45,.55); }
+        .pt-dform { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+        .pt-dform[hidden], .pt-derr[hidden] { display: none; }
+        .pt-dhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .pt-dhead h3 { margin: 0; font-size: 20px; font-weight: 700; }
+        .pt-dclose { width: 40px; height: 40px; border: 0; border-radius: 10px; background: #F1F3F6; color: var(--ink); font-size: 18px; cursor: pointer; }
+        .pt-dsub { margin: 0; font-size: 14px; line-height: 1.5; color: #4A5568; }
+        .pt-dsec { margin: 6px 0 0; font: 600 12px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #A16207; }
+        .pt-dfield { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3B475A; flex: 1; min-width: 0; }
+        .pt-dfield input, .pt-dfield select, .pt-dfield textarea { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 1px solid #CBD2DC; border-radius: 10px; font: 400 15px var(--font-sans); color: var(--ink); background: #fff; }
+        .pt-dfield textarea { resize: vertical; }
+        .pt-dfield input:focus, .pt-dfield select:focus, .pt-dfield textarea:focus { outline: 2px solid #2F6BFF; outline-offset: 1px; border-color: #2F6BFF; }
+        .pt-drow { display: flex; gap: 12px; flex-wrap: wrap; } .pt-drow .pt-dfield { min-width: 200px; }
+        .pt-derr { margin: 0; padding: 10px 12px; border-radius: 10px; background: #FDECEC; color: #9B1C1C; font-size: 14px; }
+        .pt-dsubmit { width: 100%; margin-top: 4px; }
+        .pt-pending { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin: 0; padding: 8px 14px; border-radius: 999px; background: #FFF4DC; border: 1px solid #E8C27A; color: #7A4B05; font-weight: 700; font-size: 15px; }
+        .pt-dsum { margin: 0; display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: #F6F7F9; }
+        .pt-dsum div { display: flex; gap: 12px; } .pt-dsum dt { width: 96px; flex: none; font-size: 13px; color: #5B6472; } .pt-dsum dd { margin: 0; font-size: 14px; font-weight: 600; word-break: break-word; }
+        .pt-dnote { margin: 0; padding: 10px 12px; border-radius: 10px; background: #EEF3FF; color: #24345A; font-size: 13px; line-height: 1.5; }
+        .pt-dactions { display: flex; gap: 10px; flex-wrap: wrap; } .pt-dactions .pt-btn { flex: 1; min-width: 180px; }
         .pt-partner-cta .pt-btn-primary { background: #E8B04A; color: var(--ink); }
         @media (max-width: 980px) { .pt-pgrid { grid-template-columns: 1fr 1fr; } .pt-pcols { grid-template-columns: 1fr; } }
         @media (max-width: 560px) { .pt-pgrid { grid-template-columns: 1fr; } .pt-sim-out { grid-template-columns: 1fr; } .pt-h2 { font-size: 28px; } }
@@ -2686,8 +2707,53 @@
 
             <div class="pt-partner-cta">
                 <p><b><span lang="en">Looking for launch partners in Indonesia.</span><span lang="id">Mencari mitra peluncuran di Indonesia.</span></b> <span lang="en">E-wallets, banks, PayLater providers and merchant chains that want face + palm checkout in a pilot.</span><span lang="id">E-wallet, bank, penyedia PayLater, dan jaringan merchant yang ingin mencoba checkout wajah + telapak dalam pilot.</span></p>
-                <a class="pt-btn pt-btn-primary" href="https://github.com/ikbal66123/biopay" target="_blank" rel="noopener"><i class="ph-bold ph-handshake" aria-hidden="true"></i> <span lang="en">Become a launch partner</span><span lang="id">Jadi mitra peluncuran</span></a>
+                <button type="button" class="pt-btn pt-btn-primary" id="partner-open" onclick="partnerOpen()"><i class="ph-bold ph-handshake" aria-hidden="true"></i> <span lang="en">Become a launch partner</span><span lang="id">Jadi mitra peluncuran</span></button>
             </div>
+
+            <dialog id="partner-dialog" class="pt-dialog" aria-labelledby="partner-title">
+                <form id="partner-form" class="pt-dform" onsubmit="return partnerSubmit(event)" novalidate>
+                    <div class="pt-dhead">
+                        <h3 id="partner-title"><span lang="en">Become a launch partner</span><span lang="id">Jadi mitra peluncuran</span></h3>
+                        <button type="button" class="pt-dclose" onclick="partnerClose()" aria-label="Close"><i class="ph-bold ph-x" aria-hidden="true"></i></button>
+                    </div>
+                    <p class="pt-dsub"><span lang="en">Tell us about you and your company. We review every request.</span><span lang="id">Ceritakan tentang kamu dan perusahaanmu. Setiap pengajuan akan kami tinjau.</span></p>
+                    <p class="pt-dsec"><span lang="en">Your details</span><span lang="id">Data diri</span></p>
+                    <label class="pt-dfield"><span><span lang="en">Full name</span><span lang="id">Nama lengkap</span> *</span><input id="pf-name" name="name" autocomplete="name" required maxlength="80"></label>
+                    <label class="pt-dfield"><span><span lang="en">Job title</span><span lang="id">Jabatan</span></span><input id="pf-role" name="role" autocomplete="organization-title" maxlength="80"></label>
+                    <div class="pt-drow">
+                        <label class="pt-dfield"><span>Email *</span><input id="pf-email" name="email" type="email" autocomplete="email" required maxlength="120"></label>
+                        <label class="pt-dfield"><span><span lang="en">Phone / WhatsApp</span><span lang="id">No. HP / WhatsApp</span> *</span><input id="pf-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
+                    </div>
+                    <p class="pt-dsec"><span lang="en">Company details</span><span lang="id">Data perusahaan</span></p>
+                    <label class="pt-dfield"><span><span lang="en">Company name</span><span lang="id">Nama perusahaan</span> *</span><input id="pf-company" name="company" autocomplete="organization" required maxlength="120"></label>
+                    <div class="pt-drow">
+                        <label class="pt-dfield"><span><span lang="en">Type</span><span lang="id">Jenis</span></span><select id="pf-type" name="type"><option>E-wallet</option><option>Bank</option><option>PayLater</option><option>Merchant</option><option>Lainnya / Other</option></select></label>
+                        <label class="pt-dfield"><span><span lang="en">Country</span><span lang="id">Negara</span></span><input id="pf-country" name="country" autocomplete="country-name" maxlength="60" value="Indonesia"></label>
+                    </div>
+                    <label class="pt-dfield"><span><span lang="en">Website (optional)</span><span lang="id">Website (opsional)</span></span><input id="pf-web" name="web" type="url" maxlength="160" placeholder="https://"></label>
+                    <label class="pt-dfield"><span><span lang="en">Message (optional)</span><span lang="id">Pesan (opsional)</span></span><textarea id="pf-msg" name="msg" rows="3" maxlength="600"></textarea></label>
+                    <p class="pt-derr" id="pf-err" role="alert" hidden></p>
+                    <button type="submit" class="pt-btn pt-btn-primary pt-dsubmit"><i class="ph-bold ph-paper-plane-tilt" aria-hidden="true"></i> <span lang="en">Submit request</span><span lang="id">Kirim pengajuan</span></button>
+                </form>
+                <div id="partner-status" class="pt-dform" hidden>
+                    <div class="pt-dhead">
+                        <h3><span lang="en">Request received</span><span lang="id">Pengajuan diterima</span></h3>
+                        <button type="button" class="pt-dclose" onclick="partnerClose()" aria-label="Close"><i class="ph-bold ph-x" aria-hidden="true"></i></button>
+                    </div>
+                    <p class="pt-pending"><i class="ph-bold ph-hourglass-medium" aria-hidden="true"></i> <span lang="en">Waiting for approval</span><span lang="id">Menunggu persetujuan</span></p>
+                    <dl class="pt-dsum">
+                        <div><dt><span lang="en">Name</span><span lang="id">Nama</span></dt><dd id="ps-name"></dd></div>
+                        <div><dt><span lang="en">Company</span><span lang="id">Perusahaan</span></dt><dd id="ps-company"></dd></div>
+                        <div><dt><span lang="en">Contact</span><span lang="id">Kontak</span></dt><dd id="ps-contact"></dd></div>
+                    </dl>
+                    <p class="pt-dsub"><span lang="en">The JembraPay team will contact you by email or WhatsApp after reviewing your request.</span><span lang="id">Tim JembraPay akan menghubungi kamu lewat email atau WhatsApp setelah pengajuanmu ditinjau.</span></p>
+                    <p class="pt-dnote"><span lang="en"><b>Prototype note:</b> this form is not connected to a server yet, so your details are only saved in this browser. To make sure your request reaches us, please also send it by email.</span><span lang="id"><b>Catatan prototipe:</b> formulir ini belum terhubung ke server, jadi datamu baru tersimpan di browser ini. Supaya pengajuanmu pasti sampai, kirim juga lewat email.</span></p>
+                    <div class="pt-dactions">
+                        <a class="pt-btn pt-btn-primary" id="ps-mail" href="#"><i class="ph-bold ph-envelope-simple" aria-hidden="true"></i> <span lang="en">Send by email</span><span lang="id">Kirim lewat email</span></a>
+                        <button type="button" class="pt-btn pt-btn-ghost" onclick="partnerReset()"><span lang="en">Edit request</span><span lang="id">Ubah pengajuan</span></button>
+                    </div>
+                </div>
+            </dialog>
         </section>
 
         <section class="pt-foot">
@@ -6057,6 +6123,47 @@
         // PITCH: bahasa EN/ID dan tombol "Try it" yang membawa ke perangkat yang tepat
         // ==========================================
         // ==========================================
+
+        // MITRA PELUNCURAN: formulir data diri + perusahaan, lalu status "Menunggu persetujuan"
+        const PARTNER_KEY = 'jembrapay-partner-request';
+        function partnerLoad() { try { return JSON.parse(localStorage.getItem(PARTNER_KEY) || 'null'); } catch (e) { return null; } }
+        function partnerShowStatus(r) {
+            document.getElementById('partner-form').hidden = true;
+            document.getElementById('partner-status').hidden = false;
+            document.getElementById('ps-name').textContent = r.name + (r.role ? ' · ' + r.role : '');
+            document.getElementById('ps-company').textContent = r.company + ' · ' + r.type + ' · ' + r.country;
+            document.getElementById('ps-contact').textContent = r.email + ' · ' + r.phone;
+            const body = ['Nama / Name: ' + r.name, 'Jabatan / Title: ' + (r.role || '-'), 'Perusahaan / Company: ' + r.company, 'Jenis / Type: ' + r.type, 'Negara / Country: ' + r.country, 'Website: ' + (r.web || '-'), 'Email: ' + r.email, 'HP / Phone: ' + r.phone, '', r.msg || ''].join('\n');
+            document.getElementById('ps-mail').href = 'mailto:bimbimsekop@gmail.com?subject=' + encodeURIComponent('JembraPay launch partner: ' + r.company) + '&body=' + encodeURIComponent(body);
+        }
+        function partnerOpen() {
+            const d = document.getElementById('partner-dialog'), r = partnerLoad();
+            if (r) partnerShowStatus(r); else { document.getElementById('partner-form').hidden = false; document.getElementById('partner-status').hidden = true; }
+            if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+            setTimeout(() => { const f = r ? d.querySelector('#partner-status .pt-dclose') : document.getElementById('pf-name'); f && f.focus(); }, 30);
+        }
+        function partnerClose() { const d = document.getElementById('partner-dialog'); if (d.open) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); } }
+        function partnerReset() {
+            const r = partnerLoad();
+            if (r) for (const k of ['name', 'role', 'email', 'phone', 'company', 'type', 'country', 'web', 'msg']) { const el = document.getElementById('pf-' + k); if (el && r[k] !== undefined) el.value = r[k]; }
+            document.getElementById('partner-status').hidden = true; document.getElementById('partner-form').hidden = false;
+            document.getElementById('pf-name').focus();
+        }
+        function partnerSubmit(ev) {
+            ev.preventDefault();
+            const v = k => document.getElementById('pf-' + k).value.trim();
+            const r = { name: v('name'), role: v('role'), email: v('email'), phone: v('phone'), company: v('company'), type: v('type'), country: v('country') || '-', web: v('web'), msg: v('msg'), status: 'pending', at: new Date().toISOString() };
+            const en = document.documentElement.dataset.pitchLang === 'en', err = document.getElementById('pf-err');
+            let msg = '';
+            if (!r.name || !r.company || !r.email || !r.phone) msg = en ? 'Please fill in your name, company, email and phone number.' : 'Isi nama, nama perusahaan, email, dan nomor HP.';
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) msg = en ? 'Please check the email address.' : 'Format email belum benar.';
+            else if (r.phone.replace(/\D/g, '').length < 8) msg = en ? 'Please check the phone number.' : 'Nomor HP belum benar.';
+            if (msg) { err.textContent = msg; err.hidden = false; return false; }
+            err.hidden = true;
+            try { localStorage.setItem(PARTNER_KEY, JSON.stringify(r)); } catch (e) {}
+            partnerShowStatus(r);
+            return false;
+        }
         // HALAMAN MITRA: alasan bergabung
         // ==========================================
         BioCloud.init();
