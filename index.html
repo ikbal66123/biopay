@@ -692,6 +692,7 @@
         .pt-sim-out b { font-size: 17px; color: var(--ink); }
         .pt-sim-out div:nth-child(2) { background: #E7F4EC; } .pt-sim-out div:nth-child(2) b { color: #0F7B4F; }
         .pt-fine { margin: 0; font-size: 12px; line-height: 1.5; color: #6B7585; }
+        .pt-pcols-1 { grid-template-columns: 1fr !important; }
         .pt-win-h { font-size: 22px; font-weight: 700; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
         .pt-win-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
         .pt-win-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: #3B475A; }
@@ -2668,20 +2669,7 @@
                 <div class="pt-pcard"><i class="ph-bold ph-trend-up" aria-hidden="true"></i><b><span lang="en">More transactions, more top-ups</span><span lang="id">Transaksi naik, top up naik</span></b><span><span lang="en">Smart Route sends customers to the wallet with the best promo, so your campaigns reach people at the till. Every routed payment shows your brand.</span><span lang="id">Smart Route mengarahkan pelanggan ke wallet dengan promo terbaik, jadi kampanyemu sampai ke kasir. Setiap pembayaran menampilkan merekmu.</span></span></div>
             </div>
 
-            <div class="pt-pcols">
-                <div class="pt-panel">
-                    <p class="pt-card-tag"><span lang="en">Revenue simulator</span><span lang="id">Simulasi pendapatan</span></p>
-                    <label class="pt-range"><span><span lang="en">Your customers paying through JembraPay / month</span><span lang="id">Pelangganmu yang bayar lewat JembraPay / bulan</span><output id="ps-u-out" class="bp-num">20.000</output></span><input id="ps-u" type="range" min="1000" max="200000" step="1000" value="20000" oninput="partnerSim()"></label>
-                    <label class="pt-range"><span><span lang="en">Payments per customer / month</span><span lang="id">Transaksi per pelanggan / bulan</span><output id="ps-f-out" class="bp-num">8</output></span><input id="ps-f" type="range" min="1" max="30" step="1" value="8" oninput="partnerSim()"></label>
-                    <label class="pt-range"><span><span lang="en">Average ticket</span><span lang="id">Rata-rata nilai transaksi</span><output id="ps-t-out" class="bp-num">Rp 75.000</output></span><input id="ps-t" type="range" min="10000" max="500000" step="5000" value="75000" oninput="partnerSim()"></label>
-                    <div class="pt-sim-out">
-                        <div><small><span lang="en">Payment volume routed to you / month</span><span lang="id">Volume pembayaran ke kamu / bulan</span></small><b id="ps-gmv" class="bp-num">-</b></div>
-                        <div><small><span lang="en">Your fee revenue / month</span><span lang="id">Pendapatan biaya untukmu / bulan</span></small><b id="ps-rev" class="bp-num">-</b></div>
-                        <div><small><span lang="en">Acquisition cost saved</span><span lang="id">Biaya akuisisi yang dihemat</span></small><b id="ps-cac" class="bp-num">-</b></div>
-                    </div>
-                    <p class="pt-fine"><span lang="en">Illustrative assumptions: merchant fee (MDR) 0.7%, of which the wallet keeps 0.5% and JembraPay 0.2%; 20% of routed customers are new to you; acquisition cost Rp 50.000 per new user.</span><span lang="id">Asumsi ilustrasi: biaya merchant (MDR) 0,7%, wallet mendapat 0,5% dan JembraPay 0,2%; 20% pelanggan yang diarahkan adalah pengguna baru bagimu; biaya akuisisi Rp 50.000 per pengguna baru.</span></p>
-                </div>
-
+            <div class="pt-pcols pt-pcols-1">
                 <div class="pt-panel pt-win">
                     <p class="pt-card-tag"><span lang="en">Why join JembraPay</span><span lang="id">Kenapa bergabung dengan JembraPay</span></p>
                     <h3 class="pt-win-h"><span lang="en">Not a rival, a partner. Everyone wins.</span><span lang="id">Bukan pesaing, justru mitra. Semua menang.</span></h3>
@@ -6093,21 +6081,8 @@
         // PITCH: bahasa EN/ID dan tombol "Try it" yang membawa ke perangkat yang tepat
         // ==========================================
         // ==========================================
-        // HALAMAN MITRA: simulasi pendapatan dan alasan bergabung
+        // HALAMAN MITRA: alasan bergabung
         // ==========================================
-        function partnerSim() {
-            const u = +document.getElementById('ps-u').value, f = +document.getElementById('ps-f').value, t = +document.getElementById('ps-t').value;
-            const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
-            const short = n => n >= 1e9 ? 'Rp ' + (n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + (document.documentElement.dataset.pitchLang === 'id' ? ' miliar' : ' bn') : n >= 1e6 ? 'Rp ' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + (document.documentElement.dataset.pitchLang === 'id' ? ' juta' : ' m') : rp(n);
-            document.getElementById('ps-u-out').textContent = u.toLocaleString('id-ID');
-            document.getElementById('ps-f-out').textContent = f;
-            document.getElementById('ps-t-out').textContent = rp(t);
-            const gmv = u * f * t;
-            document.getElementById('ps-gmv').textContent = short(gmv);
-            document.getElementById('ps-rev').textContent = short(gmv * 0.005);
-            document.getElementById('ps-cac').textContent = short(u * 0.2 * 50000);
-        }
-        partnerSim();
         BioCloud.init();
         // ==========================================
         // TUR TERPANDU 60 DETIK (inti produk untuk reviewer)
@@ -6306,7 +6281,6 @@
             document.querySelectorAll('.pt-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
             try { localStorage.setItem('biopay-pitch-lang', lang); } catch (e) {}
             applyAppLanguage(lang);
-            if (typeof partnerSim === 'function' && document.getElementById('ps-u')) partnerSim();
             if (typeof tourIdx !== 'undefined' && tourIdx >= 0) tourText();
         }
         AppI18N.start();
